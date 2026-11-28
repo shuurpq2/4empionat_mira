@@ -24,55 +24,58 @@
     </label>
   </header>
   <main>
-    <div class="user-info">
-      <div class="user-info__main-info">
-        <span class="user-info__point">Купитман</span>
-        <span class="user-info__point">Иван</span>
+    <div class="user-section">
+
+      <div class="user-info">
+        <div class="user-info__main-info">
+          <span class="user-info__point">Купитман</span>
+          <span class="user-info__point">Иван</span>
+        </div>
+        <table class="user-info__sub-info">
+          <tbody>
+            <tr>
+              <td>Дата рождения:</td>
+              <td>01.01.2001</td>
+            </tr>
+            <tr>
+              <td>E-mail:</td>
+              <td>pochta@gmail.com</td>
+            </tr>
+            <tr>
+              <td>Номер телефона:</td>
+              <td>+7 777 777 77-77</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      <table class="user-info__sub-info">
-        <tbody>
-          <tr>
-            <td>Дата рождения:</td>
-            <td>01.01.2001</td>
-          </tr>
-          <tr>
-            <td>E-mail:</td>
-            <td>pochta@gmail.com</td>
-          </tr>
-          <tr>
-            <td>Номер телефона:</td>
-            <td>+7 777 777 77-77</td>
-          </tr>
-        </tbody>
-      </table>
+      <form class="form add-landmark">
+        <span class="form__title">Добавить достопримечательность</span>
+        <label class="form__input-label">
+          Название 
+          <input type="text" class="input form__input" required>
+        </label>
+        <label class="form__input-label">
+          Категория 
+          <select class="input form__input" required>
+            <option>Памятник архитектуры</option>
+            <option>Природный объект</option>
+            <option>Музей</option>
+            <option>Историческое место</option>
+            <option>Религиозное сооружение</option>
+            <option>Другое</option>
+          </select>
+        </label>
+        <label class="form__input-label">
+          Описание 
+          <textarea class="input form__input"></textarea>
+        </label>
+        <label class="form__input-label">
+          Изображение 
+          <input type="file" class="input form__input" required>
+        </label>
+        <button class="button form__submit-button">Отправить на модерацию</button>
+      </form>
     </div>
-    <form class="form add-landmark">
-      <span class="form__title">Добавить достопримечательность</span>
-      <label class="form__input-label">
-        Название 
-        <input type="text" class="input form__input" required>
-      </label>
-      <label class="form__input-label">
-        Категория 
-        <select class="input form__input" required>
-          <option>Памятник архитектуры</option>
-          <option>Природный объект</option>
-          <option>Музей</option>
-          <option>Историческое место</option>
-          <option>Религиозное сооружение</option>
-          <option>Другое</option>
-        </select>
-      </label>
-      <label class="form__input-label">
-        Описание 
-        <textarea class="input form__input"></textarea>
-      </label>
-      <label class="form__input-label">
-        Изображение 
-        <input type="file" class="input form__input" required>
-      </label>
-      <button class="button form__submit-button">Отправить на модерацию</button>
-    </form>
     <div class="my-landmarks">
       <div class="my-landmarks__item">
         <img src="assets/img/guberlinskie_gory.jpg" class="my-landmarks__item-image">
