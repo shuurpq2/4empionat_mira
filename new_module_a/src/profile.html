@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <link rel="stylesheet" href="assets/css/reset.css">
   <link rel="stylesheet" href="assets/css/global.css">
-  <link rel="stylesheet" href="assets/css/components/slider.css">
   <link rel="stylesheet" href="assets/css/profile.css">
   <title>Личный кабинет</title>
 </head>
@@ -46,6 +45,36 @@
           </tr>
         </tbody>
       </table>
+    </div>
+    <form class="form add-landmark">
+      <span class="form__title">Добавить достопримечательность</span>
+      <label class="form__input-label">
+        Название 
+        <input type="text" class="input form__input" required>
+      </label>
+      <label class="form__input-label">
+        Категория 
+        <select class="input form__input" required>
+          <option>Памятник архитектуры</option>
+          <option>Природный объект</option>
+          <option>Музей</option>
+          <option>Историческое место</option>
+          <option>Религиозное сооружение</option>
+          <option>Другое</option>
+        </select>
+      </label>
+      <label class="form__input-label">
+        Описание 
+        <textarea class="input form__input"></textarea>
+      </label>
+      <label class="form__input-label">
+        Изображение 
+        <input type="file" class="input form__input" required>
+      </label>
+      <button class="button form__submit-button">Отправить на модерацию</button>
+    </form>
+    <div class="my-landmarks">
+
     </div>
   </main>
   <footer id="footer">
