@@ -1,0 +1,62 @@
+main {
+  display: flex;
+  justify-content: center;
+}
+
+.record {
+  width: 35rem;
+  height: fit-content;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  border: .1rem solid var(--current-separators-color);
+  border-radius: var(--global-border-radius);
+  background-color: var(--current-secondary-bg-color);
+}
+
+.record__landmark {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  border-bottom: .15rem solid var(--current-separators-color);
+}
+
+.record__landmark-image {
+  border-radius: var(--global-border-radius);
+}
+
+.record__landmark-name {
+  font-size: 1.25rem;
+}
+
+.record__landmark-category {
+  color: var(--current-secondary-text-color);
+}
+
+.record__comments {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+
+.record__comment {
+  display: flex;
+  gap: .5rem;
+}
+
+.record__comment-author-pic {
+  width: 4rem;
+  height: 4rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.record__comment-text-main-info {
+  display: flex;
+  justify-content: space-between;
+}
+
+.record__comment-author-name, .record__comment-add-time {
+  color: var(--current-secondary-text-color);
+}
