@@ -3,6 +3,10 @@ main {
   justify-content: center;
 }
 
+.for-print {
+  display: none;
+}
+
 .record {
   width: 35rem;
   height: fit-content;
@@ -59,4 +63,14 @@ main {
 
 .record__comment-author-name, .record__comment-add-time {
   color: var(--current-secondary-text-color);
+}
+
+@media print {
+  header, footer, .record__comments, .record__landmark-category, .record__landmark-description {
+    display: none;
+  }
+
+  .for-print {
+    display: block;
+  }
 }
