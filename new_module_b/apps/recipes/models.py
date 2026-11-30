@@ -1,4 +1,5 @@
 from django.db import models
+from django.core.validators import MinLengthValidator, MinValueValidator
 
 class Category(models.Model):
   name = models.CharField("Название", max_length=40, unique=True)
@@ -26,3 +27,19 @@ class Ingredient(models.Model):
 
   def __str__(self):
     return f"{self.name} ({self.get_unit_display()})"
+
+class Recipe(models.Model):
+  class Difficulty(models.TextChoices):
+    EASY = "Easy", "Легко"
+    MEDIUM = "Med", "Средне"
+    Hard = "Hard", "Сложно"
+
+  name = models.CharField("Название", max_length=20)
+  description = models.CharField("Описание", max_length=250, validators=[MinLengthValidator(50)])
+  preparation_time = models.PositiveIntegerField("Время приготовления (м)")
+  difficulty = models.CharField("Сложность", max_length=4, choices=Difficulty.choices)
+  category = models.ForeignKey(Category, on_delete=models.CASCADE, verbose_name="Категория", related_name="recipes")
+  price = models.DecimalField("Цена", decimal_places=2, max_digits=10, validators=[MinValueValidator(100)])
+
+  def __str__(self):
+    return self.name
