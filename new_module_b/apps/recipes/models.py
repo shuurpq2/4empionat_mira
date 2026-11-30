@@ -12,3 +12,17 @@ class Step(models.Model):
 
   def __str__(self):
     return self.name
+
+class Ingredient(models.Model):
+  class Unit(models.TextChoices):
+    UNIT = "u", "Шт"
+    LITER = "l", "Л"
+    KILOGRAM = "kg", "Кг"
+    MILLIGRAM = "ml", "Мг"
+    TABLE_SPOON = "ts", "Ст.л."
+
+  name = models.CharField("Название", max_length=20, unique=True)
+  unit = models.CharField("Единица измерения", max_length=5, choices=Unit.choices)
+
+  def __str__(self):
+    return f"{self.name} ({self.get_unit_display()})"
