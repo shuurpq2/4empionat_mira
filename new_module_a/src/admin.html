@@ -22,7 +22,40 @@
     </nav>
   </header>
   <main>
-    
+    <form class="form add-landmark-form">
+      <label class="form__input-label">
+        Название
+        <input type="text" class="input form__input" required>
+      </label>
+      <label class="form__input-label">
+        Категория
+        <select type="text" class="input form__input">
+          <option>Памятник архитектуры</option>
+          <option>Природный объект</option>
+          <option>Музей</option>
+          <option>Историческое место</option>
+          <option>Религиозное сооружение</option>
+          <option>Другое</option>
+        </select>
+      </label>
+      <label class="form__input-label">
+        Описание
+        <textarea type="text" class="input form__input"></textarea>
+      </label>
+      <label class="form__input-label">
+        Автор публикации
+        <input type="text" class="input form__input" required>
+      </label>
+      <label class="form__input-label">
+        Изображение
+        <input type="file" class="input form__input" required>
+      </label>
+      <label class="form__input-label">
+        Дополнительные изображения
+        <input type="file" class="input form__input">
+      </label>
+      <button class="button form__submit-button">Добавить достопримечательность</button>
+    </form>
   </main>
   <footer id="footer">
     <nav class="nav nav--footer">
