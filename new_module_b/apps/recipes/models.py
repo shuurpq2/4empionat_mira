@@ -1,6 +1,7 @@
 from django.db import models
 from django.core.validators import MinLengthValidator, MinValueValidator
 from django.core.exceptions import ValidationError
+from .validators import validate_recipe_image_image
 
 class Category(models.Model):
   name = models.CharField("Название", max_length=40, unique=True)
@@ -47,7 +48,7 @@ class Recipe(models.Model):
 
 class RecipeImage(models.Model):
   recipe = models.ForeignKey(Recipe, verbose_name="Рецепт", on_delete=models.CASCADE, related_name="images")
-  image = models.ImageField(upload_to="recipes/")
+  image = models.ImageField(upload_to="recipes/", validators=[validate_recipe_image_image])
 
   def __str__(self):
     return f"{self.recipe.name} image"
