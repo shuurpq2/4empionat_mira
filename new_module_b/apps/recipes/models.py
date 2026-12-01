@@ -1,5 +1,6 @@
 from django.db import models
 from django.core.validators import MinLengthValidator, MinValueValidator
+from django.core.exceptions import ValidationError
 
 class Category(models.Model):
   name = models.CharField("Название", max_length=40, unique=True)
