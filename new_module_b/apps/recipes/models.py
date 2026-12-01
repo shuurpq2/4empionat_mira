@@ -43,3 +43,10 @@ class Recipe(models.Model):
 
   def __str__(self):
     return self.name
+
+class RecipeImage(models.Model):
+  recipe = models.ForeignKey(Recipe, verbose_name="Рецепт", on_delete=models.CASCADE, related_name="images")
+  image = models.ImageField(upload_to="recipes/")
+
+  def __str__(self):
+    return f"{self.recipe.name} image"
