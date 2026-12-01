@@ -42,6 +42,8 @@ class Recipe(models.Model):
   difficulty = models.CharField("Сложность", max_length=4, choices=Difficulty.choices)
   category = models.ForeignKey(Category, on_delete=models.CASCADE, verbose_name="Категория", related_name="recipes")
   price = models.DecimalField("Цена", decimal_places=2, max_digits=10, validators=[MinValueValidator(100, "Цена рецепта должна быть больше 100")])
+  ingredients = models.ManyToManyField(Ingredient, verbose_name="Ингредиенты", related_name="recipes")
+  steps = models.ManyToManyField(Step, verbose_name="Шаги", related_name="recipes")
 
   def __str__(self):
     return self.name
