@@ -56,6 +56,10 @@ main {
   border-radius: 50%;
 }
 
+.record__comment-text-info {
+  width: 100%;
+}
+
 .record__comment-text-main-info {
   display: flex;
   justify-content: space-between;
