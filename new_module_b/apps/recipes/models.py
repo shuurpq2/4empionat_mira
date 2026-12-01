@@ -37,11 +37,11 @@ class Recipe(models.Model):
     Hard = "Hard", "Сложно"
 
   name = models.CharField("Название", max_length=20)
-  description = models.CharField("Описание", max_length=250, validators=[MinLengthValidator(50)])
+  description = models.CharField("Описание", max_length=250, validators=[MinLengthValidator(50, "Длина описания должна быть от 50 символов")])
   preparation_time = models.PositiveIntegerField("Время приготовления (м)")
   difficulty = models.CharField("Сложность", max_length=4, choices=Difficulty.choices)
   category = models.ForeignKey(Category, on_delete=models.CASCADE, verbose_name="Категория", related_name="recipes")
-  price = models.DecimalField("Цена", decimal_places=2, max_digits=10, validators=[MinValueValidator(100)])
+  price = models.DecimalField("Цена", decimal_places=2, max_digits=10, validators=[MinValueValidator(100, "Цена рецепта должна быть больше 100")])
 
   def __str__(self):
     return self.name
