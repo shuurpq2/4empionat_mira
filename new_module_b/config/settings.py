@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     # My apps
     "apps.users",
     "apps.recipes",
+    "apps.orders",
 ]
 
 AUTH_USER_MODEL = 'users.User'
