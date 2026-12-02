@@ -16,18 +16,18 @@ class Category(models.Model):
     return self.name
 
 class Step(models.Model):
-  name = models.CharField("Название", max_length=40)
+  title = models.CharField("Название", max_length=40)
   description = models.CharField("Описание", max_length=255)
 
   def to_dict(self) -> dict:
     return {
       "id": self.id,
-      "name": self.name,
+      "title": self.title,
       "description": self.description,
     }
 
   def __str__(self):
-    return self.name
+    return self.title
 
 class Ingredient(models.Model):
   class Unit(models.TextChoices):
@@ -37,18 +37,18 @@ class Ingredient(models.Model):
     MILLIGRAM = "ml", "Мг"
     TABLE_SPOON = "ts", "Ст.л."
 
-  name = models.CharField("Название", max_length=20, unique=True)
+  title = models.CharField("Название", max_length=20, unique=True)
   unit = models.CharField("Единица измерения", max_length=5, choices=Unit.choices)
 
   def to_dict(self) -> dict:
     return {
       "id": self.id,
-      "name": self.name,
+      "title": self.title,
       "unit": self.unit,
     }
 
   def __str__(self):
-    return f"{self.name} ({self.get_unit_display()})"
+    return f"{self.title} ({self.get_unit_display()})"
 
 class Recipe(models.Model):
   class Difficulty(models.TextChoices):
@@ -56,9 +56,9 @@ class Recipe(models.Model):
     MEDIUM = "Med", "Средне"
     Hard = "Hard", "Сложно"
 
-  name = models.CharField("Название", max_length=20)
+  title = models.CharField("Название", max_length=20)
   description = models.CharField("Описание", max_length=250, validators=[MinLengthValidator(50, "Длина описания должна быть от 50 символов")])
-  preparation_time = models.PositiveIntegerField("Время приготовления (м)")
+  cooking_time = models.PositiveIntegerField("Время приготовления (м)")
   difficulty = models.CharField("Сложность", max_length=4, choices=Difficulty.choices)
   category = models.ForeignKey(Category, on_delete=models.PROTECT, verbose_name="Категория", related_name="recipes")
   price = models.DecimalField("Цена", decimal_places=2, max_digits=10, validators=[MinValueValidator(100, "Цена рецепта должна быть больше 100")])
@@ -68,9 +68,9 @@ class Recipe(models.Model):
   def to_dict(self) -> dict:
     return {
       "id": self.id,
-      "name": self.name,
+      "title": self.title,
       "description": self.description,
-      "preparation_time": self.preparation_time,
+      "cooking_time": self.cooking_time,
       "difficulty": self.get_difficulty_display(),
       "price": self.price,
       "category": self.category.to_dict(),
@@ -80,7 +80,7 @@ class Recipe(models.Model):
     }
 
   def __str__(self):
-    return self.name
+    return self.title
 
 class RecipeImage(models.Model):
   recipe = models.ForeignKey(Recipe, verbose_name="Рецепт", on_delete=models.CASCADE, related_name="images")
@@ -89,7 +89,8 @@ class RecipeImage(models.Model):
   def to_dict(self) -> dict:
     return {
       "id": self.id,
+      "path": self.image.path,
     }
 
   def __str__(self):
-    return f"{self.recipe.name} image"
+    return f"{self.recipe.title} image"

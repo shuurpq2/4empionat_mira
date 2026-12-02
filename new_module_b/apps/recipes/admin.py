@@ -28,5 +28,5 @@ class RecipeImageInline(admin.TabularInline):
 
 @admin.register(Recipe)
 class RecipeAdmin(admin.ModelAdmin):
-  list_display = ["name"]
+  list_display = ["title"]
   inlines = [RecipeImageInline]
