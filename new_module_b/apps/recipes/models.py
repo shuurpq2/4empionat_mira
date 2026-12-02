@@ -35,8 +35,7 @@ class Ingredient(models.Model):
   def to_dict(self) -> dict:
     return {
       "id": self.id,
-      "title": self.title,
-      "unit": self.unit,
+      "pivot": self.pivot.to_dict(),
     }
 
   def __str__(self):
@@ -53,6 +52,12 @@ class Pivot(models.Model):
   quantity = models.FloatField("Количество", validators=[MinValueValidator(0, "Количество не может быть меньше нуля")])
   unit = models.CharField("В чем измерять", choices=Unit.choices, max_length=8)
   ingredient = models.OneToOneField(Ingredient, verbose_name="Основа", on_delete=models.CASCADE, related_name="pivot")
+
+  def to_dict(self) -> dict:
+    return {
+      "quantity": self.quantity,
+      "unit": self.get_unit_display(),
+    }
 
   def __str__(self):
     return f"{self.quantity} {self.get_unit_display()}"
