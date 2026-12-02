@@ -1,7 +1,11 @@
 from django.db import models
 from django.core.validators import MinLengthValidator, MinValueValidator
 from django.core.exceptions import ValidationError
+from django.core.files.base import ContentFile
+from django.core.files.storage import FileSystemStorage
 from .validators import validate_recipe_image_image
+from PIL import Image, ImageOps
+from io import BytesIO
 
 class Category(models.Model):
   name = models.CharField("Название", max_length=40, unique=True)
@@ -94,9 +98,44 @@ class Recipe(models.Model):
   def __str__(self):
     return self.title
 
+def recipe_image_path(instance, filename: str) -> str:
+  return f"recipes/{instance.recipe.id}/{filename}"
+#TODO: file counter for "recipes/1/image1     recipes/1/image2"
+
+def recipe_thumbnail_path(instance, filename: str) -> str:
+  return f"recipes/{instance.recipe.id}/thumbnail_350x200.webp"
+
+class OverwriteStorage(FileSystemStorage):
+  def get_available_name(self, name, max_length = None):
+    if self.exists(name):
+      self.delete(name)
+
+    return name
+
 class RecipeImage(models.Model):
   recipe = models.ForeignKey(Recipe, verbose_name="Рецепт", on_delete=models.CASCADE, related_name="images")
-  image = models.ImageField(upload_to="recipes/", validators=[validate_recipe_image_image])
+  image = models.ImageField(upload_to=recipe_image_path, validators=[validate_recipe_image_image])
+  thumbnail = models.ImageField(upload_to=recipe_thumbnail_path, storage=OverwriteStorage, blank=True, null=True)
+  is_default = models.BooleanField("Картинка по умолчанию", default=False)
+
+  def save(self, *args, **kwargs):
+    super().save(*args, **kwargs)
+
+    if self.image and not self.thumbnail and self.is_default:
+      self.make_thumbnail()
+
+  def make_thumbnail(self):
+    THUMBNAIL_SIZE = (350, 200)
+
+    with Image.open(self.image.path) as img:
+      if img.mode in ("RGBA", "P"):
+        img.convert("RGB")
+
+      thumb = ImageOps.pad(img, THUMBNAIL_SIZE, Image.Resampling.LANCZOS, color=(255, 255, 255))
+      thumb_io = BytesIO()
+      thumb.save(thumb_io, "WEBP")
+
+      self.thumbnail.save("thumb.webp", ContentFile(thumb_io.getvalue()))
 
   def to_dict(self) -> dict:
     return {

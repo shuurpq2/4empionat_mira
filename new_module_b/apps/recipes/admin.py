@@ -6,7 +6,6 @@ from django.core.exceptions import ValidationError
 admin.site.register(Category)
 admin.site.register(Step)
 admin.site.register(Pivot)
-admin.site.register(RecipeImage)
 
 class PivotInlineFormset(BaseInlineFormSet):
   def clean(self):
@@ -31,6 +30,11 @@ class PivotInline(admin.TabularInline):
 class IngredientAdmin(admin.ModelAdmin):
   inlines = [PivotInline]
 
+@admin.register(RecipeImage)
+class RecipeImageAdmin(admin.ModelAdmin):
+  fieldsets = ((None, {"fields": ("recipe", "image", "thumbnail", "is_default")}),)
+  readonly_fields = ("recipe", "thumbnail", "is_default")
+
 class RecipeImageInlineFormset(BaseInlineFormSet):
   def clean(self):
     super().clean()
@@ -46,7 +50,7 @@ class RecipeImageInlineFormset(BaseInlineFormSet):
 class RecipeImageInline(admin.TabularInline):
   model = RecipeImage
   extra = 1
-  fields = ["image"]
+  fields = ["image", "is_default"]
   formset = RecipeImageInlineFormset
 
 @admin.register(Recipe)
