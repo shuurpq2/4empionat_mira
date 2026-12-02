@@ -30,15 +30,7 @@ class Step(models.Model):
     return self.title
 
 class Ingredient(models.Model):
-  class Unit(models.TextChoices):
-    UNIT = "u", "Шт"
-    LITER = "l", "Л"
-    KILOGRAM = "kg", "Кг"
-    MILLIGRAM = "ml", "Мг"
-    TABLE_SPOON = "ts", "Ст.л."
-
   title = models.CharField("Название", max_length=20, unique=True)
-  unit = models.CharField("Единица измерения", max_length=5, choices=Unit.choices)
 
   def to_dict(self) -> dict:
     return {
@@ -48,7 +40,22 @@ class Ingredient(models.Model):
     }
 
   def __str__(self):
-    return f"{self.title} ({self.get_unit_display()})"
+    return f"{self.title} ({self.pivot.quantity} {self.pivot.get_unit_display()})"
+
+class Pivot(models.Model):
+  class Unit(models.TextChoices):
+    UNIT = "u", "Шт"
+    LITER = "l", "Л"
+    KILOGRAM = "kg", "Кг"
+    MILLIGRAM = "ml", "Мг"
+    TABLE_SPOON = "ts", "Ст.л."
+
+  quantity = models.FloatField("Количество", validators=[MinValueValidator(0, "Количество не может быть меньше нуля")])
+  unit = models.CharField("В чем измерять", choices=Unit.choices, max_length=8)
+  ingredient = models.OneToOneField(Ingredient, verbose_name="Основа", on_delete=models.CASCADE, related_name="pivot")
+
+  def __str__(self):
+    return f"{self.quantity} {self.get_unit_display()}"
 
 class Recipe(models.Model):
   class Difficulty(models.TextChoices):

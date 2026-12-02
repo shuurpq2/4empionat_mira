@@ -1,12 +1,35 @@
 from django.contrib import admin
-from .models import Category, Step, Ingredient, Recipe, RecipeImage
+from .models import Category, Step, Ingredient, Recipe, RecipeImage, Pivot
 from django.forms.models import BaseInlineFormSet
 from django.core.exceptions import ValidationError
 
 admin.site.register(Category)
 admin.site.register(Step)
-admin.site.register(Ingredient)
+admin.site.register(Pivot)
 admin.site.register(RecipeImage)
+
+class PivotInlineFormset(BaseInlineFormSet):
+  def clean(self):
+    super().clean()
+
+    active_pivots = 0
+    for form in self.forms:
+      if form.cleaned_data and not form.cleaned_data.get("DELETE", False):
+        active_pivots += 1
+
+    if (active_pivots != 1):
+      raise ValidationError("В ингредиенте должна быть одна основа")
+
+class PivotInline(admin.TabularInline):
+  model = Pivot
+  extra = 1
+  max_num = 1
+  fields = ["quantity", "unit"]
+  formset = PivotInlineFormset
+
+@admin.register(Ingredient)
+class IngredientAdmin(admin.ModelAdmin):
+  inlines = [PivotInline]
 
 class RecipeImageInlineFormset(BaseInlineFormSet):
   def clean(self):
