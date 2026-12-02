@@ -10,7 +10,7 @@ class UserAdmin(BaseUserAdmin):
   ordering = ("email",)
 
   fieldsets = (("Основные данные", {"fields": ("email", "password")}),
-               ("Права доступа", {"fields": ("is_active", "is_staff")}),
+               ("Права доступа", {"fields": ("is_active", "is_staff", "groups")}),
                ("Важные даты", {"fields": ("last_login", "date_joined")}),)
   readonly_fields = ("last_login", "date_joined")
 
