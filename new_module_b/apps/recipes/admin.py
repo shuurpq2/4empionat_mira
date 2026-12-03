@@ -40,12 +40,19 @@ class RecipeImageInlineFormset(BaseInlineFormSet):
     super().clean()
 
     active_images_count = 0
+    default_images_count = 0
     for form in self.forms:
       if form.cleaned_data and not form.cleaned_data.get("DELETE", False):
         active_images_count += 1
 
+        if form.cleaned_data.get("is_default", False):
+          default_images_count += 1
+
     if active_images_count < 2:
       raise ValidationError("В рецепте должно быть минимум 2 изображения")
+
+    if default_images_count != 1:
+      raise ValidationError("В рецепте должно быть одно изображение по умолчанию")
 
 class RecipeImageInline(admin.TabularInline):
   model = RecipeImage
