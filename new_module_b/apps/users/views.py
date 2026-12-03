@@ -24,3 +24,18 @@ class FavoritesView(View):
       return response
     except Recipe.DoesNotExist:
       return JsonResponse({"message": "Recipe not found"}, status=404)
+
+  def delete(self, request: HttpRequest, recipe_id: int = None) -> JsonResponse:
+    user = request.user
+
+    try:
+      recipe =  Recipe.objects.get(id=recipe_id)
+      if recipe not in user.favorite_recipes.all():
+        response = JsonResponse({"message": "Favorite not found"}, status=404)
+      else:
+        user.favorite_recipes.remove(recipe)
+        response = JsonResponse({"success": True, "message": "Recipe removed from favorites"}, status=200)
+
+      return response
+    except Recipe.DoesNotExist:
+      return JsonResponse({"message": "Recipe not found"}, status=404)
