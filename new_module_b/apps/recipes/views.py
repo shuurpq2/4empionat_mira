@@ -37,11 +37,14 @@ def recipes_view(request: HttpRequest) -> JsonResponse:
                        "time_min": "cooking_time__gte", "time_max": "cooking_time__lte",
                        "price_min": "price__gte", "price_max": "price__lte"}
   filter_dict = {QUERY_FILTER_DICT.get(query): value for query, value in request.GET.items() if QUERY_FILTER_DICT.get(query, None) is not None}
-  
-  filtered_recipes_query_set = Recipe.objects.filter(**filter_dict).all()
-  recipes = list(r.to_dict() for r in filtered_recipes_query_set[offset:offset+per_page])
 
-  last_page = ceil(len(filtered_recipes_query_set) / per_page)
+  QUERY_SORT_DICT = {"newest_asc": "created_at",  "newest_desc": "-created_at",
+                     "time_asc": "cooking_time", "time_desc": "-cooking_time"}
+
+  processed_recipes_query_set = Recipe.objects.filter(**filter_dict).order_by(QUERY_SORT_DICT.get(request.GET.get("sort", None), None) or "id").all()
+  recipes = list(r.to_dict() for r in processed_recipes_query_set[offset:offset+per_page])
+
+  last_page = ceil(len(processed_recipes_query_set) / per_page)
 
   return JsonResponse({"page": page,
                        "data": recipes,
@@ -52,7 +55,7 @@ def recipes_view(request: HttpRequest) -> JsonResponse:
                        "path": request.get_host() + request.get_full_path()[:request.get_full_path().rfind("/")],
                        "per_page": per_page,
                        "prev_page_url": get_nth_page_url(request, page-1) if page-1 > 0 else "null",
-                       "total": len(filtered_recipes_query_set),}, status=200)
+                       "total": len(processed_recipes_query_set),}, status=200)
 
 @require_GET
 @csrf_exempt
