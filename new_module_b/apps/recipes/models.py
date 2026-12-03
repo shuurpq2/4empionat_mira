@@ -107,7 +107,7 @@ def recipe_image_path(instance, filename: str) -> str:
   images_count = 0
   if full_path.exists():
     images_count = sum(1 for item in full_path.iterdir() if item.is_file() and item.stem != "thumbnail_350x200")
-    
+
   new_filename = f"image{images_count+1}{Path(filename).suffix}"
 
   return f"{folder_name}/{new_filename}"
@@ -129,10 +129,16 @@ class RecipeImage(models.Model):
   is_default = models.BooleanField("Картинка по умолчанию", default=False)
 
   def save(self, *args, **kwargs):
+    if self.thumbnail and not self.is_default:
+      self.remove_thumbnail()
+
     super().save(*args, **kwargs)
 
     if self.image and not self.thumbnail and self.is_default:
       self.make_thumbnail()
+
+  def remove_thumbnail(self):
+    self.thumbnail = None
 
   def make_thumbnail(self):
     THUMBNAIL_SIZE = (350, 200)
