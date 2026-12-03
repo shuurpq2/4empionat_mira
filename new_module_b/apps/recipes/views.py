@@ -47,7 +47,7 @@ def recipes_view(request: HttpRequest) -> JsonResponse:
                        "data": recipes,
                        "first_page_url": get_nth_page_url(request, 1),
                        "last_page": last_page,
-                       "last_page_url": get_nth_page_url(request, last_page),
+                       "last_page_url": get_nth_page_url(request, last_page or 1),
                        "next_page_url": get_nth_page_url(request, page+1),
                        "path": request.get_host() + request.get_full_path()[:request.get_full_path().rfind("/")],
                        "per_page": per_page,
