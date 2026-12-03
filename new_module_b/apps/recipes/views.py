@@ -11,8 +11,14 @@ from config.decorators import api_login_required
 @csrf_exempt
 @api_login_required
 def recipes_view(request: HttpRequest) -> JsonResponse:
-  recipes = list(Recipe.objects.values())
-  return JsonResponse({"recipes": recipes}, status=200)
+  page = int(request.GET.get("page", 1))
+  per_page = int(request.GET.get("per_page", 5))
+  offset = (page-1)*per_page
+
+  recipes_query_set = Recipe.objects.filter().all()[offset:offset+per_page]
+
+  recipes = list(r.to_dict() for r in recipes_query_set)
+  return JsonResponse({"page": page, "data": recipes}, status=200)
 
 @require_GET
 @csrf_exempt
@@ -20,7 +26,7 @@ def recipes_view(request: HttpRequest) -> JsonResponse:
 def recipe_view(request: HttpRequest, id: int) -> JsonResponse:
   try:
     recipe = Recipe.objects.get(id=id)
-    
+
     return JsonResponse(recipe.to_dict(), status=200)
   except Recipe.DoesNotExist:
     return JsonResponse({"message": "Recipe not found"}, status=404)
