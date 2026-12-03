@@ -8,6 +8,7 @@ from PIL import Image, ImageOps
 from io import BytesIO
 from pathlib import Path
 from django.conf import settings
+from .constants import *
 
 class Category(models.Model):
   name = models.CharField("Название", max_length=40, unique=True)
@@ -106,14 +107,14 @@ def recipe_image_path(instance, filename: str) -> str:
 
   images_count = 0
   if full_path.exists():
-    images_count = sum(1 for item in full_path.iterdir() if item.is_file() and item.stem != "thumbnail_350x200")
+    images_count = sum(1 for item in full_path.iterdir() if item.is_file() and item.name != THUMBNAIL_NAME)
 
   new_filename = f"image{images_count+1}{Path(filename).suffix}"
 
   return f"{folder_name}/{new_filename}"
 
 def recipe_thumbnail_path(instance, filename: str) -> str:
-  return f"recipes/{instance.recipe.id}/thumbnail_350x200.webp"
+  return f"recipes/{instance.recipe.id}/{THUMBNAIL_NAME}"
 
 class OverwriteStorage(FileSystemStorage):
   def get_available_name(self, name, max_length = None):
@@ -141,17 +142,15 @@ class RecipeImage(models.Model):
     self.thumbnail = None
 
   def make_thumbnail(self):
-    THUMBNAIL_SIZE = (350, 200)
-
     with Image.open(self.image.path) as img:
       if img.mode in ("RGBA", "P"):
         img.convert("RGB")
 
       thumb = ImageOps.pad(img, THUMBNAIL_SIZE, Image.Resampling.LANCZOS, color=(255, 255, 255))
       thumb_io = BytesIO()
-      thumb.save(thumb_io, "WEBP")
+      thumb.save(thumb_io, THUMBNAIL_FORMAT)
 
-      self.thumbnail.save("thumb.webp", ContentFile(thumb_io.getvalue()))
+      self.thumbnail.save("thumb", ContentFile(thumb_io.getvalue()))
 
   def to_dict(self) -> dict:
     return {
