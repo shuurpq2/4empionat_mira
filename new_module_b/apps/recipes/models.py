@@ -40,7 +40,7 @@ class Ingredient(models.Model):
   title = models.CharField("Название", max_length=20, unique=True)
 
   def __str__(self):
-    return f"{self.title} ({self.pivot.quantity} {self.pivot.get_unit_display()})"
+    return f"{self.title} ({self.pivot.quantity} {self.pivot.unit})"
 
   def to_dict(self) -> dict:
     return {
@@ -51,35 +51,35 @@ class Ingredient(models.Model):
 
 class Pivot(models.Model):
   class Unit(models.TextChoices):
-    UNIT = "u", "Шт"
-    LITER = "l", "Л"
-    KILOGRAM = "kg", "Кг"
-    MILLIGRAM = "ml", "Мг"
-    TABLE_SPOON = "ts", "Ст.л."
+    UNIT = "Шт", "Шт"
+    LITER = "Л", "Л"
+    KILOGRAM = "Кг", "Кг"
+    MILLIGRAM = "Мг", "Мг"
+    TABLE_SPOON = "Ст.л.", "Ст.л."
 
   quantity = models.FloatField("Количество", validators=[MinValueValidator(0, "Количество не может быть меньше нуля")])
   unit = models.CharField("В чем измерять", choices=Unit.choices, max_length=8)
   ingredient = models.OneToOneField(Ingredient, verbose_name="Основа", on_delete=models.CASCADE, related_name="pivot")
 
   def __str__(self):
-    return f"{self.quantity} {self.get_unit_display()}"
+    return f"{self.quantity} {self.unit}"
 
   def to_dict(self) -> dict:
     return {
       "quantity": self.quantity,
-      "unit": self.get_unit_display(),
+      "unit": self.unit,
     }
 
 class Recipe(models.Model):
   class Difficulty(models.TextChoices):
-    EASY = "Easy", "Легко"
-    MEDIUM = "Med", "Средне"
-    Hard = "Hard", "Сложно"
+    EASY = "Легко", "Легко"
+    MEDIUM = "Средне", "Средне"
+    Hard = "Сложно", "Сложно"
 
   title = models.CharField("Название", max_length=20)
   description = models.CharField("Описание", max_length=250, validators=[MinLengthValidator(50, "Длина описания должна быть от 50 символов")])
   cooking_time = models.PositiveIntegerField("Время приготовления (м)")
-  difficulty = models.CharField("Сложность", max_length=4, choices=Difficulty.choices)
+  difficulty = models.CharField("Сложность", max_length=8, choices=Difficulty.choices)
   category = models.ForeignKey(Category, on_delete=models.PROTECT, verbose_name="Категория", related_name="recipes")
   price = models.DecimalField("Цена", decimal_places=2, max_digits=10, validators=[MinValueValidator(100, "Цена рецепта должна быть больше 100")])
   ingredients = models.ManyToManyField(Ingredient, verbose_name="Ингредиенты", related_name="recipes")
@@ -95,7 +95,7 @@ class Recipe(models.Model):
       "title": self.title,
       "description": self.description,
       "cooking_time": self.cooking_time,
-      "difficulty": self.get_difficulty_display(),
+      "difficulty": self.difficulty,
       "price": self.price,
       "category": self.category.to_dict(),
       "images": [image.to_dict() for image in self.images.all()],
