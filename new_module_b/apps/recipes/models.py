@@ -84,6 +84,7 @@ class Recipe(models.Model):
   price = models.DecimalField("Цена", decimal_places=2, max_digits=10, validators=[MinValueValidator(100, "Цена рецепта должна быть больше 100")])
   ingredients = models.ManyToManyField(Ingredient, verbose_name="Ингредиенты", related_name="recipes")
   steps = models.ManyToManyField(Step, verbose_name="Шаги", related_name="recipes")
+  created_at = models.DateTimeField("Дата и время создания", auto_now_add=True)
 
   def __str__(self):
     return self.title
@@ -100,7 +101,19 @@ class Recipe(models.Model):
       "images": [image.to_dict() for image in self.images.all()],
       "ingredients": [ingredient.to_dict() for ingredient in self.ingredients.all()],
       "steps": [step.to_dict() for step in self.steps.all()],
+      "formatted_time": self.formatted_cooking_time(),
+      "created_at": self.created_at,
     }
+
+  def formatted_cooking_time(self) -> str:
+    hours = self.cooking_time // 60
+    minutes = self.cooking_time % 60
+
+    formatted_hours = f"{hours} {"час" if hours % 10 == 1 else "часа" if hours % 10 in [2, 3, 4] else "часов"}"
+    formatted_minutes = f"{minutes} {"минута" if minutes % 10 == 1 else "минуты" if minutes % 10 in [2, 3, 4] else "минут"}"
+    formatted_string = f"{formatted_hours if hours > 0 else ""}{" " + formatted_minutes if minutes > 0 else ""}"
+
+    return formatted_string
 
 def recipe_image_path(instance, filename: str) -> str:
   folder_name = f"recipes/{instance.recipe.id}"
