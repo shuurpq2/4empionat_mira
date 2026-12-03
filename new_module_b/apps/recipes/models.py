@@ -6,6 +6,8 @@ from django.core.files.storage import FileSystemStorage
 from .validators import validate_recipe_image_image
 from PIL import Image, ImageOps
 from io import BytesIO
+from pathlib import Path
+from django.conf import settings
 
 class Category(models.Model):
   name = models.CharField("Название", max_length=40, unique=True)
@@ -99,8 +101,16 @@ class Recipe(models.Model):
     return self.title
 
 def recipe_image_path(instance, filename: str) -> str:
-  return f"recipes/{instance.recipe.id}/{filename}"
-#TODO: file counter for "recipes/1/image1     recipes/1/image2"
+  folder_name = f"recipes/{instance.recipe.id}"
+  full_path = Path(settings.MEDIA_ROOT) / folder_name
+
+  images_count = 0
+  if full_path.exists():
+    images_count = sum(1 for item in full_path.iterdir() if item.is_file() and item.stem != "thumbnail_350x200")
+    
+  new_filename = f"image{images_count+1}{Path(filename).suffix}"
+
+  return f"{folder_name}/{new_filename}"
 
 def recipe_thumbnail_path(instance, filename: str) -> str:
   return f"recipes/{instance.recipe.id}/thumbnail_350x200.webp"
