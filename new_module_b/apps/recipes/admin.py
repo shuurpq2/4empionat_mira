@@ -4,7 +4,6 @@ from django.forms.models import BaseInlineFormSet
 from django.core.exceptions import ValidationError
 
 admin.site.register(Category)
-admin.site.register(Step)
 admin.site.register(Pivot)
 
 class PivotInlineFormset(BaseInlineFormSet):
@@ -60,7 +59,30 @@ class RecipeImageInline(admin.TabularInline):
   fields = ["image", "is_default"]
   formset = RecipeImageInlineFormset
 
+@admin.register(Step)
+class StepAdmin(admin.ModelAdmin):
+  fieldsets = ((None, {"fields": ("title", "description", "order", "recipe")}),)
+  readonly_fields = ("order", "recipe")
+
+class StepInlineFormset(BaseInlineFormSet):
+  def clean(self):
+    super().clean()
+
+    active_steps = 0
+    for form in self.forms:
+      if form.cleaned_data and not form.cleaned_data.get("DELETE", False):
+        active_steps += 1
+
+    if active_steps < 1:
+      raise ValidationError("В рецепте должен быть хотя бы один шаг")
+
+class StepInline(admin.TabularInline):
+  model = Step
+  extra = 1
+  fields = ["title", "description", "order"]
+  formset = StepInlineFormset
+
 @admin.register(Recipe)
 class RecipeAdmin(admin.ModelAdmin):
   list_display = ["title"]
-  inlines = [RecipeImageInline]
+  inlines = [RecipeImageInline, StepInline]

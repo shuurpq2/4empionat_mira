@@ -22,20 +22,6 @@ class Category(models.Model):
       "name": self.name
     }
 
-class Step(models.Model):
-  title = models.CharField("Название", max_length=40)
-  description = models.CharField("Описание", max_length=255)
-
-  def __str__(self):
-    return self.title
-  
-  def to_dict(self) -> dict:
-    return {
-      "id": self.id,
-      "title": self.title,
-      "description": self.description,
-    }
-
 class Ingredient(models.Model):
   title = models.CharField("Название", max_length=20, unique=True)
 
@@ -82,8 +68,8 @@ class Recipe(models.Model):
   difficulty = models.CharField("Сложность", max_length=8, choices=Difficulty.choices)
   category = models.ForeignKey(Category, on_delete=models.PROTECT, verbose_name="Категория", related_name="recipes")
   price = models.DecimalField("Цена", decimal_places=2, max_digits=10, validators=[MinValueValidator(100, "Цена рецепта должна быть больше 100")])
+  # steps = models.ManyToManyField("Step", verbose_name="Шаги", related_name="recipes")
   ingredients = models.ManyToManyField(Ingredient, verbose_name="Ингредиенты", related_name="recipes")
-  steps = models.ManyToManyField(Step, verbose_name="Шаги", related_name="recipes")
   created_at = models.DateTimeField("Дата и время создания", auto_now_add=True)
 
   def __str__(self):
@@ -176,3 +162,20 @@ class RecipeImage(models.Model):
       thumb.save(thumb_io, THUMBNAIL_FORMAT)
 
       self.thumbnail.save("thumb", ContentFile(thumb_io.getvalue()))
+
+class Step(models.Model):
+  title = models.CharField("Название", max_length=40)
+  description = models.CharField("Описание", max_length=255)
+  order = models.PositiveIntegerField("Номер")
+  recipe = models.ForeignKey(Recipe, verbose_name="Рецепт", on_delete=models.CASCADE, related_name="steps")
+
+  def __str__(self):
+    return self.title
+  
+  def to_dict(self) -> dict:
+    return {
+      "id": self.id,
+      "title": self.title,
+      "description": self.description,
+      "order": self.order,
+    }
