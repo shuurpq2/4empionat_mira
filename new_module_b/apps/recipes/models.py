@@ -13,19 +13,22 @@ from .constants import *
 class Category(models.Model):
   name = models.CharField("Название", max_length=40, unique=True)
 
+  def __str__(self):
+    return self.name
+
   def to_dict(self) -> dict:
     return {
       "id": self.id,
       "name": self.name
     }
 
-  def __str__(self):
-    return self.name
-
 class Step(models.Model):
   title = models.CharField("Название", max_length=40)
   description = models.CharField("Описание", max_length=255)
 
+  def __str__(self):
+    return self.title
+  
   def to_dict(self) -> dict:
     return {
       "id": self.id,
@@ -33,20 +36,18 @@ class Step(models.Model):
       "description": self.description,
     }
 
-  def __str__(self):
-    return self.title
-
 class Ingredient(models.Model):
   title = models.CharField("Название", max_length=20, unique=True)
+
+  def __str__(self):
+    return f"{self.title} ({self.pivot.quantity} {self.pivot.get_unit_display()})"
 
   def to_dict(self) -> dict:
     return {
       "id": self.id,
+      "title": self.title,
       "pivot": self.pivot.to_dict(),
     }
-
-  def __str__(self):
-    return f"{self.title} ({self.pivot.quantity} {self.pivot.get_unit_display()})"
 
 class Pivot(models.Model):
   class Unit(models.TextChoices):
@@ -60,14 +61,14 @@ class Pivot(models.Model):
   unit = models.CharField("В чем измерять", choices=Unit.choices, max_length=8)
   ingredient = models.OneToOneField(Ingredient, verbose_name="Основа", on_delete=models.CASCADE, related_name="pivot")
 
+  def __str__(self):
+    return f"{self.quantity} {self.get_unit_display()}"
+
   def to_dict(self) -> dict:
     return {
       "quantity": self.quantity,
       "unit": self.get_unit_display(),
     }
-
-  def __str__(self):
-    return f"{self.quantity} {self.get_unit_display()}"
 
 class Recipe(models.Model):
   class Difficulty(models.TextChoices):
@@ -84,6 +85,9 @@ class Recipe(models.Model):
   ingredients = models.ManyToManyField(Ingredient, verbose_name="Ингредиенты", related_name="recipes")
   steps = models.ManyToManyField(Step, verbose_name="Шаги", related_name="recipes")
 
+  def __str__(self):
+    return self.title
+
   def to_dict(self) -> dict:
     return {
       "id": self.id,
@@ -97,9 +101,6 @@ class Recipe(models.Model):
       "ingredients": [ingredient.to_dict() for ingredient in self.ingredients.all()],
       "steps": [step.to_dict() for step in self.steps.all()],
     }
-
-  def __str__(self):
-    return self.title
 
 def recipe_image_path(instance, filename: str) -> str:
   folder_name = f"recipes/{instance.recipe.id}"
@@ -129,6 +130,17 @@ class RecipeImage(models.Model):
   thumbnail = models.ImageField(upload_to=recipe_thumbnail_path, storage=OverwriteStorage, blank=True, null=True)
   is_default = models.BooleanField("Картинка по умолчанию", default=False)
 
+  def __str__(self):
+    return f"{self.recipe.title} {Path(self.image.name).stem}"
+  
+  def to_dict(self) -> dict:
+      return {
+        "id": self.id,
+        "path": self.image.path,
+        "thumbnail": self.thumbnail.path if self.thumbnail else "-",
+        "is_default": self.is_default,
+      }
+
   def save(self, *args, **kwargs):
     if self.thumbnail and not self.is_default:
       self.remove_thumbnail()
@@ -151,12 +163,3 @@ class RecipeImage(models.Model):
       thumb.save(thumb_io, THUMBNAIL_FORMAT)
 
       self.thumbnail.save("thumb", ContentFile(thumb_io.getvalue()))
-
-  def to_dict(self) -> dict:
-    return {
-      "id": self.id,
-      "path": self.image.path,
-    }
-
-  def __str__(self):
-    return f"{self.recipe.title} image"
