@@ -33,7 +33,12 @@ def recipes_view(request: HttpRequest) -> JsonResponse:
   per_page = int(request.GET.get("per_page", 5))
   offset = (page-1)*per_page
 
-  filtered_recipes_query_set = Recipe.objects.filter().all()
+  QUERY_FILTER_DICT = {"category_id": "category_id", "difficulty": "difficulty",
+                       "time_min": "cooking_time__gte", "time_max": "cooking_time__lte",
+                       "price_min": "price__gte", "price_max": "price__lte"}
+  filter_dict = {QUERY_FILTER_DICT.get(query): value for query, value in request.GET.items() if QUERY_FILTER_DICT.get(query, None) is not None}
+  
+  filtered_recipes_query_set = Recipe.objects.filter(**filter_dict).all()
   recipes = list(r.to_dict() for r in filtered_recipes_query_set[offset:offset+per_page])
 
   last_page = ceil(len(filtered_recipes_query_set) / per_page)
