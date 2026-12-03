@@ -18,5 +18,9 @@ def recipes_view(request: HttpRequest) -> JsonResponse:
 @csrf_exempt
 @api_login_required
 def recipe_view(request: HttpRequest, id: int) -> JsonResponse:
-  recipe = get_object_or_404(Recipe, id=id)
-  return JsonResponse(recipe.to_dict(), status=200)
+  try:
+    recipe = Recipe.objects.get(id=id)
+    
+    return JsonResponse(recipe.to_dict(), status=200)
+  except Recipe.DoesNotExist:
+    return JsonResponse({"message": "Recipe not found"}, status=404)
