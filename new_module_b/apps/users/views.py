@@ -1,3 +1,26 @@
+import json
 from django.shortcuts import render
+from django.views import View
+from django.http import JsonResponse, HttpRequest, HttpResponse
+from config.decorators import api_login_required
+from django.utils.decorators import method_decorator
+from apps.recipes.models import Recipe
 
-# Create your views here.
+@method_decorator(api_login_required, name="dispatch")
+class FavoritesView(View):
+  def post(self, request: HttpRequest) -> JsonResponse:
+    body = json.loads(request.body)
+    user = request.user
+    recipe_id = body.get("recipe_id", 0)
+
+    try:
+      recipe =  Recipe.objects.get(id=recipe_id)
+      if recipe in user.favorite_recipes.all():
+        response = JsonResponse({"message": "Recipe alredy in favorites"}, status=409)
+      else:
+        user.favorite_recipes.add(recipe)
+        response = JsonResponse({"success": True, "message": "Recipe added to favorites"}, status=201)
+
+      return response
+    except Recipe.DoesNotExist:
+      return JsonResponse({"message": "Recipe not found"}, status=404)
