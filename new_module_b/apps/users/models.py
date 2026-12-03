@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
+from apps.recipes.models import Recipe
 
 class UserManager(BaseUserManager):
   def create_user(self, email: str, password: str | None = None, **extra_fields):
@@ -22,10 +23,10 @@ class UserManager(BaseUserManager):
 
 class User(AbstractBaseUser, PermissionsMixin):
   email = models.EmailField("Email", unique=True)
-
   is_staff = models.BooleanField("Является персоналом", default=False)
   is_active = models.BooleanField("Активен", default=True)
   date_joined = models.DateTimeField("Дата регистрации", auto_now_add=True)
+  favorite_recipes = models.ManyToManyField(Recipe, verbose_name="Избранные рецепты", related_name="favorited_users")
 
   objects = UserManager()
 
