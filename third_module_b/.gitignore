@@ -1,0 +1,10 @@
+# Python
+venv
+__pycache__
+
+# DB
+*.sqlite3
+
+# Users
+media/*
+!media/.gitkeep
