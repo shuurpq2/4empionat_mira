@@ -39,3 +39,11 @@ class FavoritesView(View):
       return response
     except Recipe.DoesNotExist:
       return JsonResponse({"message": "Recipe not found"}, status=404)
+
+  def get(self, request: HttpRequest) -> HttpResponse:
+    return HttpResponse("<button id='addBtn' onClick='onAddBtnClick()'>add</button> <input type='number' id='rid'><button id='deleteBtn' onClick='onDeleteBtnClick()'>delete</button>"
+    "<script>" \
+    "let idInp = document.getElementById('rid');" \
+    "const onAddBtnClick = async() => {const response = await fetch('http://127.0.0.1:8000/recipe-api/favorites', {method: 'POST', headers: {'Content-type': 'application/json', 'X-CSRFToken': 'E0mLTnVqyed3ayJnmuuREJcBT31PCIs7'}, body: JSON.stringify({recipe_id: idInp.value})}); console.log(await response.json())};" \
+    "const onDeleteBtnClick = async() => {const response = await fetch(`http://127.0.0.1:8000/recipe-api/favorites/${idInp.value}`, {method: 'DELETE', headers: {'Content-type': 'application/json', 'X-CSRFToken': 'E0mLTnVqyed3ayJnmuuREJcBT31PCIs7'}}); console.log(await response.json())};" \
+    "</script>")
