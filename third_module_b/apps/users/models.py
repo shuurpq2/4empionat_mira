@@ -26,6 +26,7 @@ class User(AbstractBaseUser, PermissionsMixin):
   is_active = models.BooleanField("Is active", default=True)
   is_staff = models.BooleanField("Is staff", default=False)
   is_superuser = models.BooleanField("Is superuser", default=False)
+  joined_at = models.DateTimeField("Joined at", auto_now_add=True)
 
   objects = UserManager()
 
