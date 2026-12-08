@@ -58,6 +58,7 @@ INSTALLED_APPS = [
 
     # My apps
     "apps.users",
+    "apps.cool_admin",
 ]
 
 MIDDLEWARE = [
