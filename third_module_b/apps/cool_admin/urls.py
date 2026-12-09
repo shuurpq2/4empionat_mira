@@ -1,6 +1,6 @@
 from django.urls import path
-from .views import LandingView
+from .views import HomeView
 
 urlpatterns = [
-  path("", LandingView.as_view())
+  path("", HomeView.as_view())
 ]
