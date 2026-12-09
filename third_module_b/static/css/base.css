@@ -3,6 +3,11 @@
   padding: 0;
   margin: 0;
   text-decoration: none;
+  border: none;
+}
+
+input:focus {
+  outline: None;
 }
 
 /* Base */
@@ -25,4 +30,30 @@
 
 html {
   background-color: var(--bg-main);
+}
+
+.input {
+  padding: .25rem;
+  border: .1rem solid var(--border);
+  background-color: var(--bg-work);
+}
+
+.form {
+  padding: 1rem;
+  border: .1rem solid var(--border);
+  background-color: var(--bg-work);
+  width: fit-content;
+}
+
+.form__error-box {
+  color: var(--text-error);
+}
+
+.errorlist {
+  list-style: none;
+  color: inherit;
+
+  & li {
+    color: inherit;
+  }
 }

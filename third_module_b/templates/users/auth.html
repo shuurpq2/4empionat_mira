@@ -3,9 +3,11 @@
 {% block title %}Auth{% endblock %}
 
 {% block body %}
-  <form method="POST">
+  <form class="form" method="POST" novalidate>
     {% csrf_token %}
-    {{ form.as_p }}
+    
+    {% include "components/form_fields.html" with form=form only %}
+
     <button type="submit">Login</button>
     <a href="{% url 'users:register' %}">Register</a>
   </form>

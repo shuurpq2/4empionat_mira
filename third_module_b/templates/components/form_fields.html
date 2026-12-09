@@ -1,0 +1,23 @@
+{% if form.non_field_errors %}
+  <div class="form__non-field-errors form__error-box">
+    {{ form.non_field_errors }}
+  </div>
+{% endif %}
+
+{% for field in form %}
+  <div class="form__field">
+    <label class="form__field-label" for="{{ field.id_for_label }}">
+      {{ field.label }}
+    </label>
+
+    {{ field }}
+
+    {% if field.errors %}
+      {% for error in field.errors %}
+        <div class="form__field-error form__error-box">
+          {{ error }}
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+{% endfor %}
