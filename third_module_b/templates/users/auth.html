@@ -6,6 +6,7 @@
   <form method="POST">
     {% csrf_token %}
     {{ form.as_p }}
-    <button>Go</button>
+    <button type="submit">Login</button>
+    <a href="{% url 'users:register' %}">Register</a>
   </form>
 {% endblock %}
