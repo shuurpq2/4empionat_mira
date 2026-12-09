@@ -1,9 +1,8 @@
 from django.shortcuts import render, redirect
 from django.views import View
 from django.http import HttpRequest, HttpResponse
-from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth import login
-from .forms import UserCreationForm
+from .forms import UserCreationForm, AuthenticationForm
 
 class AuthView(View):
   def get(self, request: HttpRequest) -> HttpResponse:
