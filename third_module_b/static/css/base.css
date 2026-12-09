@@ -1,0 +1,46 @@
+/* Reset */
+* {
+  padding: 0;
+  margin: 0;
+  text-decoration: none;
+}
+
+/* Base */
+:root {
+  --bg-main: #FAF7F0;
+  --bg-secondary: #F2ECE1;
+  --bg-work: #FFFFFF;
+  --border: #E5DEC9;
+  --text-main: #2C2721;
+  --accent: #D97706;
+  --bg-error: #FEF2F2;
+  --text-error: #DC2626;
+  --border-error: #EF4444;
+}
+
+* {
+  color: var(--text-main);
+  font-family: sans-serif;
+}
+
+html {
+  background-color: var(--bg-main);
+}
+
+body {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+}
+
+header {
+  padding: 1rem;
+  border-bottom: .1rem solid var(--border);
+  background-color: var(--bg-secondary);
+}
+
+footer {
+  padding: 1rem;
+  border-top: .1rem solid var(--border);
+  background-color: var(--bg-secondary);
+}

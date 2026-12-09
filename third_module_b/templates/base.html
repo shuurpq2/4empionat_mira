@@ -1,10 +1,17 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
   <title>{% block title %}Cool admin panel{% endblock %}</title>
 </head>
 <body>
-  
+  {% include "components/header.html" %}
+  <main>
+    {% block content %}
+    {% endblock %}
+  </main>
+  {% include "components/footer.html" %}
 </body>
 </html>
