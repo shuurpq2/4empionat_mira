@@ -1,2 +1,11 @@
 {% extends "base.html" %}
+
 {% block title %}Auth{% endblock %}
+
+{% block content %}
+  <form method="POST">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button>Go</button>
+  </form>
+{% endblock %}
