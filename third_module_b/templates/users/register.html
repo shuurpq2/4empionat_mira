@@ -2,7 +2,7 @@
 
 {% block title %}Auth{% endblock %}
 
-{% block content %}
+{% block body %}
   <form method="POST">
     {% csrf_token %}
     {{ form.as_p }}

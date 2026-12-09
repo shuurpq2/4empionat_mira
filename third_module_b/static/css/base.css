@@ -26,21 +26,3 @@
 html {
   background-color: var(--bg-main);
 }
-
-body {
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  min-height: 100vh;
-}
-
-header {
-  padding: 1rem;
-  border-bottom: .1rem solid var(--border);
-  background-color: var(--bg-secondary);
-}
-
-footer {
-  padding: 1rem;
-  border-top: .1rem solid var(--border);
-  background-color: var(--bg-secondary);
-}

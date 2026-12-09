@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block head %}
+  <link rel="stylesheet" href="{% static 'css/default.css' %}">
+{% endblock %}
+
+{% block body %}
+  {% include "components/header.html" %}
+    <main>
+      {% block content %}
+      {% endblock %}
+    </main>
+    {% include "components/footer.html" %}
+{% endblock %}

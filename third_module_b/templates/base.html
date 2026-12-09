@@ -5,13 +5,10 @@
   <meta charset="UTF-8">
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
   <title>{% block title %}Cool admin panel{% endblock %}</title>
+  
+  {% block head %}{% endblock %}
 </head>
 <body>
-  {% include "components/header.html" %}
-  <main>
-    {% block content %}
-    {% endblock %}
-  </main>
-  {% include "components/footer.html" %}
+  {% block body %}{% endblock %}
 </body>
 </html>
