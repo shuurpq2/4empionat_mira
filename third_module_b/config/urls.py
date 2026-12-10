@@ -23,6 +23,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('cool_admin/', include("apps.cool_admin.urls")),
     path('', include("apps.users.urls")),
+    path('recipe-api/', include("apps.api.urls")),
 ]
 
 if settings.DEBUG:
