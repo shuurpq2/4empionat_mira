@@ -4,7 +4,7 @@ from django.http import HttpRequest, HttpResponse
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib import admin
 from dataclasses import dataclass, field
-from apps.api.urls import API_PREFIX, urlpatterns as api_urls
+from apps.api.urls import API_PREFIX, urlpatterns as api_urlpatterns
 
 @dataclass
 class UIModel:
@@ -45,11 +45,30 @@ class ModelsView(LoginRequiredMixin, View):
 
     return render(request, "cool_admin/models.html", context)
 
+@dataclass
+class UIEndpoint:
+  url: str
+  method: str
+  name: str
+
+def get_uiendpoints(request: HttpRequest) -> list[UIEndpoint]:
+  endpoints = []
+  
+  for urlp in api_urlpatterns:
+    endpoint_url = request.build_absolute_uri(f"/{API_PREFIX}{urlp.pattern}")
+    endpoint_view_class = urlp.callback.view_class
+    endpoint_methods = [method for method in View.http_method_names if hasattr(endpoint_view_class, method) and method != "options"]
+
+    for method in endpoint_methods:
+      endpoints.append(UIEndpoint(endpoint_url, method, urlp.name.capitalize()))
+
+  return endpoints
+
 class ApiView(LoginRequiredMixin, View):
   login_url = "/auth/"
 
   def get(self, request: HttpRequest) -> HttpResponse:
-    endpoints = [request.build_absolute_uri(f"/{API_PREFIX}{url.pattern}") for url in api_urls]
+    endpoints = get_uiendpoints(request)
 
     context = {"endpoints": endpoints}
 
