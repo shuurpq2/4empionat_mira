@@ -18,12 +18,13 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from apps.api.urls import API_PREFIX
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('cool_admin/', include("apps.cool_admin.urls")),
     path('', include("apps.users.urls")),
-    path('recipe-api/', include("apps.api.urls")),
+    path(API_PREFIX, include("apps.api.urls")),
 ]
 
 if settings.DEBUG:

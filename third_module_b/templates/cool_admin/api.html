@@ -1,5 +1,7 @@
 {% extends "default.html" %}
 
 {% block content %}
-API
+  {% for ep in endpoints %}
+    {{ ep }}
+  {% endfor %}
 {% endblock %}
