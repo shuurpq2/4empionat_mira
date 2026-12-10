@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.views import View
 from django.http import HttpRequest, HttpResponse
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -30,7 +30,11 @@ def get_uiapps() -> list[UIApp]:
 
   return apps
 
-class HomeView(LoginRequiredMixin, View):
+class HomeView(View):
+  def get(self, request: HttpRequest) -> HttpResponse:
+    return redirect("cool_admin:models")
+
+class ModelsView(LoginRequiredMixin, View):
   login_url = "/auth/"
 
   def get(self, request: HttpRequest) -> HttpResponse:
@@ -38,4 +42,4 @@ class HomeView(LoginRequiredMixin, View):
 
     context = {"apps": apps}
 
-    return render(request, "cool_admin/home.html", context)
+    return render(request, "cool_admin/models.html", context)
