@@ -43,3 +43,9 @@ class ModelsView(LoginRequiredMixin, View):
     context = {"apps": apps}
 
     return render(request, "cool_admin/models.html", context)
+
+class ApiView(LoginRequiredMixin, View):
+  login_url = "/auth/"
+
+  def get(self, request: HttpRequest) -> HttpResponse:
+    return render(request, "cool_admin/api.html")
