@@ -1,1 +1,14 @@
 {% extends "default.html" %}
+
+{% block content %}
+  {% for app in apps %}
+    <div>
+      {{ app.verbose_name }}
+      <div>
+        {% for model in app.models %}
+          {{model.verbose_name}}
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+{% endblock %}
