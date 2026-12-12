@@ -6,6 +6,15 @@
       URL: {{ ep.url }}
       METHOD: {{ ep.method }}
       NAME: {{ ep.name }}
+      <form>
+        {% for field in ep.form %}
+          <label>
+            {{ field }}
+            <input type="text">
+          </label>
+        {% endfor %}
+        <button type="submit">{{ ep.method }}</button>
+      </form>
     </div>
   {% endfor %}
 {% endblock %}
