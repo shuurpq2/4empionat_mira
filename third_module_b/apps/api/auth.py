@@ -3,12 +3,12 @@ from django.forms import Form
 from django.http import HttpRequest, JsonResponse
 from apps.users.forms import AuthenticationForm
 
-def serialize_form(form: type[Form]) -> dict:
-  serialized_form = dict()
+def serialize_form(form: type[Form]) -> list:
+  serialized_form = []
   form_instance = form()
 
   for name, field in form_instance.fields.items():
-    serialized_form[field.label] = str
+    serialized_form.append(field.label)
 
   return serialized_form
 
