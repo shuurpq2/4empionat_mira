@@ -12,8 +12,7 @@
         {% include "components/form_fields.html" with form=ep.form only %}
         <button type="submit">{{ ep.method }}</button>
       </form>
-
-      <script src="{% static 'js/api.js' %}"></script>
     </div>
   {% endfor %}
+  <script src="{% static 'js/api.js' %}"></script>
 {% endblock %}
