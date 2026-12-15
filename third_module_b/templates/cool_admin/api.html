@@ -8,8 +8,9 @@
       METHOD: {{ ep.method }}
       NAME: {{ ep.name }}
 
-      <form novalidate onsubmit="EndpointRequest(event)" data-url="{{ ep.url }}" data-method="{{ ep.method }}">
+      <form novalidate method="{{ ep.method }}" onsubmit="EndpointRequest(event)" data-url="{{ ep.url }}">
         {% include "components/form_fields.html" with form=ep.form only %}
+
         <button type="submit">{{ ep.method }}</button>
       </form>
     </div>
