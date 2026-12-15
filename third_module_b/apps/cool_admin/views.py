@@ -61,7 +61,11 @@ def get_uiendpoints(request: HttpRequest) -> list[UIEndpoint]:
     endpoint_methods = [method for method in View.http_method_names if hasattr(endpoint_view_class, method) and method != "options"]
 
     for method in endpoint_methods:
-      endpoints.append(UIEndpoint(endpoint_url, method, urlp.name.capitalize(), getattr(endpoint_view_class, f"{method}_form")))
+      method_form = None
+      if hasattr(endpoint_view_class, f"{method}_form"):
+        method_form = getattr(endpoint_view_class, f"{method}_form")
+
+      endpoints.append(UIEndpoint(endpoint_url, method, urlp.name.capitalize(), method_form))
 
   return endpoints
 
