@@ -12,5 +12,5 @@ class AuthView(View):
   def post(self, request: HttpRequest) -> JsonResponse:
     form = AuthenticationForm(request, data=request.POST)
     if form.is_valid():
-      return JsonResponse({"token": "*token*"}, status=200)
+      return JsonResponse({"token": "1|aBcDeFgHiJkLmNoPqRsTuVwXyZ"}, status=200)
     return JsonResponse({"message": "Invalid data", "errors": form.errors}, status=422)
