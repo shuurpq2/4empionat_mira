@@ -7,6 +7,29 @@ class Category(models.Model):
   def __str__(self):
     return self.title
 
+class Ingredient(models.Model):
+  title = models.CharField("Title", max_length=20, unique=True)
+
+  def __str__(self):
+    return self.title
+
+class RecipeIngredient(models.Model):
+  class IngredientUnit(models.TextChoices):
+    UNIT = "u", "шт"
+    LITER = "l", "л"
+    KILO = "kg", "кг"
+    MILLIGRAM = "mg", "мг"
+    TABLE_SPOON = "ts", "ст.л."
+
+  recipe = models.ForeignKey("Recipe", models.CASCADE, related_name="recipe_ingredients")
+  ingredient = models.ForeignKey(Ingredient, models.CASCADE)
+
+  quantity = models.FloatField("Quantity")
+  unit = models.CharField("Unit", choices=IngredientUnit.choices, max_length=8)
+
+  def __str__(self):
+    return f"{self.ingredient} {self.quantity} {self.get_unit_display()}"
+
 class Recipe(models.Model):
   class RecipeDifficulty(models.TextChoices):
     EASY = "easy", "Легко"
@@ -21,6 +44,7 @@ class Recipe(models.Model):
   created_at = models.DateTimeField("Created at", auto_now_add=True)
 
   category = models.ForeignKey(Category, verbose_name="Category", on_delete=models.PROTECT)
+  ingredients = models.ManyToManyField(Ingredient, through=RecipeIngredient, verbose_name="Ingredients", related_name="recipes")
 
   def __str__(self):
     return self.title
