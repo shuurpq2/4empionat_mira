@@ -46,5 +46,16 @@ class Recipe(models.Model):
   category = models.ForeignKey(Category, verbose_name="Category", on_delete=models.PROTECT)
   ingredients = models.ManyToManyField(Ingredient, through=RecipeIngredient, verbose_name="Ingredients", related_name="recipes")
 
+  @property
+  def formatted_cooking_time(self) -> str:
+    hours = self.cooking_time // 60
+    minutes = self.cooking_time % 60
+
+    formatted_hours = f"{hours} {"час" if hours % 10 == 1 else "часа" if hours % 10 in [2, 3, 4] else "часов"}"
+    formatted_minutes = f"{minutes} {"минута" if minutes % 10 == 1 else "минуты" if minutes % 10 in [2, 3, 4] else "минут"}"
+    formatted_string = f"{formatted_hours if hours > 0 else ""}{" " + formatted_minutes if minutes > 0 else ""}"
+
+    return formatted_string
+
   def __str__(self):
     return self.title
