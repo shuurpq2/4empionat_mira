@@ -1,14 +1,23 @@
 from django.db import models
 from django.core.validators import MinLengthValidator
+from typing import Any
 
 class Category(models.Model):
   title = models.CharField("Title", max_length=40, unique=True)
+
+  def to_dict(self) -> dict[str, Any]:
+    return {"id": self.id,
+            "title": self.title,}
 
   def __str__(self):
     return self.title
 
 class Ingredient(models.Model):
   title = models.CharField("Title", max_length=20, unique=True)
+
+  def to_dict(self) -> dict[str, Any]:
+    return {"id": self.id,
+            "title": self.title,}
 
   def __str__(self):
     return self.title
@@ -27,6 +36,11 @@ class RecipeIngredient(models.Model):
   quantity = models.FloatField("Quantity")
   unit = models.CharField("Unit", choices=Unit.choices, max_length=8)
 
+  def to_dict(self) -> dict[str, Any]:
+    return {**self.ingredient.to_dict(),
+            "pivot": {"quantity": self.quantity,
+                      "unit": self.get_unit_display()}}
+
   def __str__(self):
     return f"{self.ingredient} {self.quantity} {self.get_unit_display()}"
 
@@ -35,7 +49,13 @@ class RecipeImage(models.Model):
   thumbnail = models.ImageField("Thumbnail", upload_to="recipes/", blank=True, null=True)
   is_default = models.BooleanField("Is default", default=False)
 
-  recipe = models.ForeignKey("Recipe", verbose_name="Recipe", on_delete=models.CASCADE)
+  recipe = models.ForeignKey("Recipe", verbose_name="Recipe", on_delete=models.CASCADE, related_name="images")
+
+  def to_dict(self) -> dict[str, Any]:
+    return {"id": self.id,
+            "path": self.image.path,
+            "thumbnail": self.thumbnail.path if self.thumbnail else "-",
+            "is_default": self.is_default,}
 
   def __str__(self):
     return f"{self.recipe} image"
@@ -66,6 +86,19 @@ class Recipe(models.Model):
     formatted_string = f"{formatted_hours if hours > 0 else ""}{" " + formatted_minutes if minutes > 0 else ""}"
 
     return formatted_string
+
+  def to_dict(self) -> dict[str, Any]:
+    return {"id": self.id,
+            "title": self.title,
+            "description": self.description,
+            "cooking_time": self.cooking_time,
+            "difficulty": self.get_difficulty_display(),
+            "price": self.price,
+            "category": self.category.to_dict(),
+            "images": [img.to_dict() for img in self.images.all()],
+            "ingredients": [ingredient.to_dict() for ingredient in self.recipe_ingredients.all()],
+            "formatted_time": self.formatted_cooking_time,
+            "created_at": self.created_at}
 
   def __str__(self):
     return self.title
