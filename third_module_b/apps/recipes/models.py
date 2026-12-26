@@ -14,7 +14,7 @@ class Ingredient(models.Model):
     return self.title
 
 class RecipeIngredient(models.Model):
-  class IngredientUnit(models.TextChoices):
+  class Unit(models.TextChoices):
     UNIT = "u", "шт"
     LITER = "l", "л"
     KILO = "kg", "кг"
@@ -25,13 +25,13 @@ class RecipeIngredient(models.Model):
   ingredient = models.ForeignKey(Ingredient, models.CASCADE)
 
   quantity = models.FloatField("Quantity")
-  unit = models.CharField("Unit", choices=IngredientUnit.choices, max_length=8)
+  unit = models.CharField("Unit", choices=Unit.choices, max_length=8)
 
   def __str__(self):
     return f"{self.ingredient} {self.quantity} {self.get_unit_display()}"
 
 class Recipe(models.Model):
-  class RecipeDifficulty(models.TextChoices):
+  class Difficulty(models.TextChoices):
     EASY = "easy", "Легко"
     MEDIUM = "med", "Средне"
     HARD = "hard", "Сложно"
@@ -39,7 +39,7 @@ class Recipe(models.Model):
   title = models.CharField("Title", max_length=20)
   description = models.CharField("Description", validators=[MinLengthValidator(50)], max_length=250)
   cooking_time = models.PositiveIntegerField("Cooking time")
-  difficulty = models.CharField("Difficulty", choices=RecipeDifficulty.choices, max_length=8)
+  difficulty = models.CharField("Difficulty", choices=Difficulty.choices, max_length=8)
   price = models.DecimalField("Price", max_digits=10, decimal_places=2)
   created_at = models.DateTimeField("Created at", auto_now_add=True)
 
