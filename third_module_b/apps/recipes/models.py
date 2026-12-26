@@ -30,6 +30,16 @@ class RecipeIngredient(models.Model):
   def __str__(self):
     return f"{self.ingredient} {self.quantity} {self.get_unit_display()}"
 
+class RecipeImage(models.Model):
+  image = models.ImageField("Image", upload_to="recipes/")
+  thumbnail = models.ImageField("Thumbnail", upload_to="recipes/", blank=True, null=True)
+  is_default = models.BooleanField("Is default", default=False)
+
+  recipe = models.ForeignKey("Recipe", verbose_name="Recipe", on_delete=models.CASCADE)
+
+  def __str__(self):
+    return f"{self.recipe} image"
+
 class Recipe(models.Model):
   class Difficulty(models.TextChoices):
     EASY = "easy", "Легко"
