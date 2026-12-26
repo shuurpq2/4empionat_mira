@@ -5,4 +5,16 @@ admin.site.register(Category)
 admin.site.register(Ingredient)
 admin.site.register(RecipeIngredient)
 admin.site.register(RecipeImage)
-admin.site.register(Recipe)
+
+class RecipeIngredientInline(admin.TabularInline):
+  model = RecipeIngredient
+  extra = 0
+
+class RecipeImageInline(admin.TabularInline):
+  model = RecipeImage
+  extra = 0
+  readonly_fields = ("thumbnail",)
+
+@admin.register(Recipe)
+class RecipeAdmin(admin.ModelAdmin):
+  inlines = [RecipeIngredientInline, RecipeImageInline]
