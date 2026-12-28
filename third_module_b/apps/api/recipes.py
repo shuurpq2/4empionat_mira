@@ -1,6 +1,8 @@
 from django.views import View
 from django.http import HttpRequest, JsonResponse
 from apps.recipes.models import Recipe
+from math import ceil
+from .helpers import get_nth_page_url
 
 class RecipesView(View):
   def get(self, request: HttpRequest) -> JsonResponse:
@@ -17,7 +19,18 @@ class RecipesView(View):
                        "time_asc": "cooking_time", "time_desc": "-cooking_time"}
 
     processed_recipes = Recipe.objects.filter(**filter_dict).order_by(QUERY_SORT_DICT.get(request.GET.get("sort", None), "id")).all()
+    len_processed_recipes = len(processed_recipes)
     recipes = processed_recipes[offset:offset+per_page]
 
+    last_page = ceil(len_processed_recipes / per_page)
+
     return JsonResponse({"current_page": page,
-                         "data": [recipe.to_dict() for recipe in recipes]})
+                         "data": [recipe.to_dict() for recipe in recipes],
+                         "first_page": get_nth_page_url(request, 1),
+                         "last_page": last_page,
+                         "last_page_url": get_nth_page_url(request, last_page),
+                         "next_page_url": get_nth_page_url(request, page+1),
+                         "path": request.get_host() + request.get_full_path()[:request.get_full_path().rfind("/")],
+                         "per_page": per_page,
+                         "prev_page_url": get_nth_page_url(request, page-1) if page-1 > 0 else None,
+                         "total": len_processed_recipes})
