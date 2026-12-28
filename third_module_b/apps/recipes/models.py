@@ -89,6 +89,22 @@ class RecipeImage(models.Model):
   def __str__(self):
     return f"{self.recipe} image"
 
+class Step(models.Model):
+  title = models.CharField("Title", max_length=40)
+  description = models.CharField("Description", max_length=255)
+  order = models.PositiveSmallIntegerField("Order")
+
+  recipe = models.ForeignKey("Recipe", on_delete=models.CASCADE, related_name="steps")
+
+  def to_dict(self) -> dict:
+    return {"id": self.id,
+            "title": self.title,
+            "description": self.description,
+            "order": self.order}
+
+  def __str__(self):
+    return f"{self.title}"
+
 class Recipe(models.Model):
   class Difficulty(models.TextChoices):
     EASY = "easy", "Легко"
