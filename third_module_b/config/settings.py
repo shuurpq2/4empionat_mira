@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     "apps.users",
     "apps.cool_admin",
     "apps.recipes",
+    "apps.steps",
 ]
 
 MIDDLEWARE = [
