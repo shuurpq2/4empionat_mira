@@ -1,6 +1,7 @@
 from django.db import models
 from django.core.validators import MinLengthValidator
 from typing import Any
+from .helpers import recipe_image_path
 from .validators import recipe_image_validator
 
 class Category(models.Model):
@@ -46,7 +47,7 @@ class RecipeIngredient(models.Model):
     return f"{self.ingredient} {self.quantity} {self.get_unit_display()}"
 
 class RecipeImage(models.Model):
-  image = models.ImageField("Image", upload_to="recipes/", validators=[recipe_image_validator])
+  image = models.ImageField("Image", upload_to=recipe_image_path, validators=[recipe_image_validator])
   thumbnail = models.ImageField("Thumbnail", upload_to="recipes/", blank=True, null=True)
   is_default = models.BooleanField("Is default", default=False)
 
