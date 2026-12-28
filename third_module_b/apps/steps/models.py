@@ -8,5 +8,11 @@ class Step(models.Model):
 
   recipe = models.ForeignKey(Recipe, on_delete=models.CASCADE, related_name="steps")
 
+  def to_dict(self) -> dict:
+    return {"id": self.id,
+            "title": self.title,
+            "description": self.description,
+            "order": self.order,}
+
   def __str__(self):
     return f"{self.recipe.title} step {self.order}"

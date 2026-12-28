@@ -126,6 +126,7 @@ class Recipe(models.Model):
             "category": self.category.to_dict(),
             "images": [img.to_dict() for img in self.images.all()],
             "ingredients": [ingredient.to_dict() for ingredient in self.recipe_ingredients.all()],
+            "steps": [step.to_dict() for step in self.steps.all()],
             "formatted_time": self.formatted_cooking_time,
             "created_at": self.created_at}
 
