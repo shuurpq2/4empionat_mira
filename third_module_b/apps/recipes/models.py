@@ -1,8 +1,12 @@
 from django.db import models
 from django.core.validators import MinLengthValidator
+from django.core.files.base import ContentFile
 from typing import Any
-from .helpers import recipe_image_path
+from .helpers import recipe_image_path, recipe_image_thumbnail_path
 from .validators import recipe_image_validator
+from .consts import RECIPE_IMAGE_THUMBNAIL_WIDTH_PX, RECIPE_IMAGE_THUMBNAIL_HEIGHT_PX, RECIPE_IMAGE_THUMBNAIL_FORMAT
+from PIL import Image, ImageOps
+from io import BytesIO
 
 class Category(models.Model):
   title = models.CharField("Title", max_length=40, unique=True)
@@ -48,10 +52,33 @@ class RecipeIngredient(models.Model):
 
 class RecipeImage(models.Model):
   image = models.ImageField("Image", upload_to=recipe_image_path, validators=[recipe_image_validator])
-  thumbnail = models.ImageField("Thumbnail", upload_to="recipes/", blank=True, null=True)
+  thumbnail = models.ImageField("Thumbnail", upload_to=recipe_image_thumbnail_path, blank=True, null=True)
   is_default = models.BooleanField("Is default", default=False)
 
   recipe = models.ForeignKey("Recipe", verbose_name="Recipe", on_delete=models.CASCADE, related_name="images")
+
+  def save(self, *args, **kwargs):
+    if self.thumbnail and not self.is_default:
+      self.remove_thumbnail()
+
+    super().save(*args, **kwargs)
+
+    if self.image and self.is_default and not self.thumbnail:
+      self.make_thumbnail()
+
+  def remove_thumbnail(self) -> None:
+    self.thumbnail = None
+
+  def make_thumbnail(self) -> None:
+    with Image.open(self.image.path) as img:
+      if img.mode in ("RGBA", "P"):
+        img = img.convert("RGB")
+
+      thumb = ImageOps.pad(img, (RECIPE_IMAGE_THUMBNAIL_WIDTH_PX, RECIPE_IMAGE_THUMBNAIL_HEIGHT_PX), Image.Resampling.LANCZOS, (255, 255, 255))
+      thumb_io = BytesIO()
+      thumb.save(thumb_io, RECIPE_IMAGE_THUMBNAIL_FORMAT)
+
+      self.thumbnail.save("thumb", ContentFile(thumb_io.getvalue()))
 
   def to_dict(self) -> dict[str, Any]:
     return {"id": self.id,
